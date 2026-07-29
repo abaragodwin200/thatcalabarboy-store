@@ -1,0 +1,50 @@
+body {
+   margin: 0;
+   font-family: Arial, sans-serif;
+}
+
+.btn {
+   transition: all 0.3s ease;
+}
+
+.btn-primary {
+ background-color: rgba(13, 110, 253, 0.8) !important;
+ border: none !important;
+}
+
+.product-card {
+   border-radius: 18px;
+   overflow: hidden;
+   transition: 0.3s ease;
+}
+
+.product-card:hover {
+   transform: translateY(-8px);
+   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.product-img {
+   height: 230px;
+   object-fit: contain;
+   padding: 20px;
+   background-color: #f8f9fa;
+}
+
+.social-icon {
+   width: 45px;
+   height: 45px;
+   border-radius: 50%;
+   background: rgba(255, 255, 255, 0.08);
+   color: white;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   text-decoration: none;
+   transition: 0.03s ease;
+}
+
+.social-icon:hover {
+   background: #dc3545;
+   color: whitesmoke;
+   transform: translateY(-4px);
+}
