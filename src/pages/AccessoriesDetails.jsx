@@ -1,23 +1,61 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import accessories from "../data/accessories";
 import { useCart } from "../context/CartContext";
 import { Row, Col, Button } from "react-bootstrap";
 import { toast } from "react-toastify";
-
 import ProductCard from "../components/ProductCard";
 import { FaShoppingCart, FaWhatsapp } from "react-icons/fa";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+import { db } from "../firebase/firebase";
+
 
 
 const AccessoriesDetails = () => {
 
   const { id } = useParams();
 
-  const accessory = accessories.find((item) => item.id === Number(id));
+  const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
 
-  const relatedProducts = accessories
-    .filter((item) => item.id !== accessory.id)
-    .slice(0, 3);
+  useEffect(() => {
+    const fetchAccessory = async () => {
+      const docRef = doc(db, "accessories", id);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        setProduct({
+          id: docSnap.id,
+          ...docSnap.data(),
+        });
+      }
+      const querySnapshot = await getDocs(collection(db, "accessories"));
+
+      const allAccessories = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setRelatedProducts(
+        allAccessories
+          .filter((item) => item.id !== id)
+          .slice(0, 3)
+      );
+    };
+    fetchAccessory();
+  }, [id]);
+
+  const [selectedVariant, setSelectedVariant] = useState(null);
+
+  // useEffect(() => {
+  //   if (product) {
+  //     setSelectedVariant(product.variants[0]);
+  //   }
+  // }, [product]);
+
+  // const accessory = accessories.find((item) => item.id === Number(id));
+
+  // const relatedProducts = accessories
+  //   .filter((item) => item.id !== accessory.id)
+  //   .slice(0, 3);
 
 
 
@@ -45,12 +83,12 @@ const AccessoriesDetails = () => {
   const addToCart = () => {
     const existingAccessory = cart.find(
       (item) =>
-        item.id === accessory.id
+        item.id === product.id
     );
 
     if (existingAccessory) {
       const updatedCart = cart.map((item) =>
-        item.id === accessory.id
+        item.id === product.id
           ? { ...item, quantity: item.quantity + 1 }
           : item
       );
@@ -59,7 +97,7 @@ const AccessoriesDetails = () => {
       setCart([
         ...cart,
         {
-          ...accessory,
+          ...product,
           quantity: 1,
         },
       ]);
@@ -71,8 +109,8 @@ const AccessoriesDetails = () => {
   const handleBuyNow = () => {
     const message = `Hello, I'd like to order:
 
-     Accessories: ${accessory.name}
-     Price: #${accessory.price.toLocaleString()}
+     Accessories: ${product.name}
+     Price: #${product.price.toLocaleString()}
       Quantity: 1`;
 
     const whatsappUrl = `https://wa.me/2349160674756?text=${encodeURIComponent(message)}`;
@@ -102,15 +140,15 @@ const AccessoriesDetails = () => {
     toast.success("Review submitted successfully!");
   };
 
-  if (!accessory) {
-    return <h2 className="text-center mt-5">Accessory not found</h2>;
+  if (!product) {
+    return <h2 className="text-center mt-5">Loading...</h2>;
   }
   return (
     <div className="container py-5">
       <Row>
         <Col md={6}>
-          <img src={accessory.image}
-            alt={accessory.name}
+          <img src={product.image}
+            alt={product.name}
             className="img-fluid rounded"
             style={{
               maxHeight: "600px",
@@ -120,14 +158,14 @@ const AccessoriesDetails = () => {
         </Col>
 
         <Col md={6}>
-          <h2>{accessory.name}</h2>
+          <h2>{product.name}</h2>
           <h4 className="text-primary mb-3">
-            #{accessory.price.toLocaleString()}
+            #{product.price?.toLocaleString()}
           </h4>
-          <p><strong>Brand:</strong> {accessory.brand}</p>
-          <p><strong>Colour:</strong> {accessory.colour}</p>
-          <p><strong>Condition:</strong> {accessory.condition}</p>
-          <p>{accessory.description}</p>
+          <p><strong>Brand:</strong> {product.brand}</p>
+          <p><strong>Colour:</strong> {product.colour}</p>
+          <p><strong>Condition:</strong> {product.condition}</p>
+          <p>{product.description}</p>
           <hr />
 
           <Button variant="dark"

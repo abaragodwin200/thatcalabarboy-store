@@ -1,23 +1,53 @@
 import { useParams } from "react-router-dom";
 import { Row, Col, Button } from "react-bootstrap";
-import laptops from "../data/laptops";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCart } from "../context/CartContext";
 import { FaShoppingCart, FaWhatsapp } from "react-icons/fa";
 import { toast } from "react-toastify";
 import ProductCard from "../components/ProductCard";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+import { db } from "../firebase/firebase";
 
 
 function LaptopDetails() {
   const { id } = useParams();
 
-  const product = laptops.find((item) => item.id === Number(id));
+  const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
 
-  const relatedProducts = laptops
-    .filter((item) => item.id !== product.id)
-    .slice(0, 3);
+  useEffect(() => {
+    const fetchLaptop = async () => {
+      const docRef = doc(db, "laptops", id);
+      const docSnap = await getDoc(docRef);
 
-  const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
+      if (docSnap.exists()) {
+        setProduct({
+          id: docSnap.id,
+          ...docSnap.data(),
+        });
+      }
+      const querySnapshot = await getDocs(collection(db, "laptops"));
+
+      const allLaptops = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setRelatedProducts(
+        allLaptops
+          .filter((item) => item.id !== id)
+          .slice(0, 3)
+      );
+    };
+    fetchLaptop();
+  }, [id]);
+
+  const [selectedVariant, setSelectedVariant] = useState(null);
+
+  useEffect(() => {
+    if (product) {
+      setSelectedVariant(product.variants[0]);
+    }
+  }, [product]);
 
   const [reviewName, setReviewName] = useState("");
   const [reviewComment, setReviewComment] = useState("");
@@ -106,7 +136,7 @@ function LaptopDetails() {
   };
 
   if (!product) {
-    return <h2 className="text-center mt-5">Laptop not found</h2>;
+    return <h2 className="text-center mt-5">Loading...</h2>;
   }
   return (
     <div className="container py-5">
@@ -125,12 +155,12 @@ function LaptopDetails() {
         <Col md={6}>
           <h2>{product.name}</h2>
           <h4 className="text-primary mb-3">
-            #{selectedVariant.price.toLocaleString()}
+            #{selectedVariant?.price?.toLocaleString()}
           </h4>
           <p><strong>Brand:</strong> {product.brand}</p>
           <p><strong>Generation:</strong> {product.generation}</p>
-          <p><strong>Processor:</strong>{selectedVariant.processor}</p>
-          <p><strong>Storage:</strong>{selectedVariant.storage}</p>
+          <p><strong>Processor:</strong>{selectedVariant?.processor}</p>
+          <p><strong>Storage:</strong>{selectedVariant?.storage}</p>
           <p><strong>Colour:</strong> {product.colour}</p>
           <p><strong>Battery:</strong> {product.battery}</p>
           <p><strong>Condition:</strong> {product.condition}</p>
@@ -205,7 +235,7 @@ function LaptopDetails() {
         <textarea
           className="form-control mb-3"
           rows="4"
-          placeholder="Write your review..." 
+          placeholder="Write your review..."
           value={reviewComment}
           onChange={(e) => setReviewComment(e.target.value)} />
 

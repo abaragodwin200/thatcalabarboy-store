@@ -1,15 +1,31 @@
 import { Container, Row, Form, Pagination } from "react-bootstrap";
 import ProductCard from "../components/ProductCard";
-import laptops from "../data/laptops";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../firebase/firebase";
 
 
 function Laptops() {
+
+  const [laptops, setLaptops] = useState([]);
 
   const [search, setSearch] = useState("");
   const [brand, setBrand] = useState("All");
   const [sort, setSort] = useState("");
   const [currentPage, setCurrentPage] = useState(1)
+
+  useEffect(() => {
+    const fetchLaptops = async () => {
+      const querySnapshot = await getDocs(collection(db, "laptops"));
+
+      const laptopsData = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setLaptops(laptopsData);
+    };
+    fetchLaptops();
+  }, []);
 
   let filteredLaptops = laptops.filter((laptop) => {
     const matchesSearch = laptop.name

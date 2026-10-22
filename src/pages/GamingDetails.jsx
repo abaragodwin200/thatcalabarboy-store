@@ -1,23 +1,55 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import gaming from "../data/gaming";
 import { useCart } from "../context/CartContext";
 import { Row, Col, Button } from "react-bootstrap";
 import { toast } from "react-toastify";
-
 import ProductCard from "../components/ProductCard";
 import { FaShoppingCart, FaWhatsapp } from "react-icons/fa";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+import { db } from "../firebase/firebase";
 
 
 const GamingDetails = () => {
 
   const { id } = useParams();
 
-  const game = gaming.find((item) => item.id === Number(id));
+  const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
 
-  const relatedProducts = gaming
-    .filter((item) => item.id !== game.id)
-    .slice(0, 3);
+  useEffect(() => {
+    const fetchGame = async () => {
+      const docRef = doc(db, "gaming", id);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        setProduct({
+          id: docSnap.id,
+          ...docSnap.data(),
+        });
+      }
+      const querySnapshot = await getDocs(collection(db, "gaming"));
+
+      const allGaming = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setRelatedProducts(
+        allGaming
+          .filter((item) => item.id !== id)
+          .slice(0, 3)
+      );
+    };
+    fetchGame();
+  }, [id]);
+
+  const [selectedVariant, setSelectedVariant] = useState(null);
+
+
+  // const game = gaming.find((item) => item.id === Number(id));
+
+  // const relatedProducts = gaming
+  //   .filter((item) => item.id !== game.id)
+  //   .slice(0, 3);
 
 
 
@@ -45,12 +77,12 @@ const GamingDetails = () => {
   const addToCart = () => {
     const existingGame = cart.find(
       (item) =>
-        item.id === game.id
+        item.id === product.id
     );
 
     if (existingGame) {
       const updatedCart = cart.map((item) =>
-        item.id === game.id
+        item.id === product.id
           ? { ...item, quantity: item.quantity + 1 }
           : item
       );
@@ -59,7 +91,7 @@ const GamingDetails = () => {
       setCart([
         ...cart,
         {
-          ...game,
+          ...product,
           quantity: 1,
         },
       ]);
@@ -71,8 +103,8 @@ const GamingDetails = () => {
   const handleBuyNow = () => {
     const message = `Hello, I'd like to order:
 
-     Gaming: ${game.name}
-     Price: #${game.price.toLocaleString()}
+     Gaming: ${product.name}
+     Price: #${product.price.toLocaleString()}
       Quantity: 1`;
 
     const whatsappUrl = `https://wa.me/2349160674756?text=${encodeURIComponent(message)}`;
@@ -102,15 +134,15 @@ const GamingDetails = () => {
     toast.success("Review submitted successfully!");
   };
 
-  if (!game) {
+  if (!product) {
     return <h2 className="text-center mt-5">Gaming item not found</h2>;
   }
   return (
     <div className="container py-5">
       <Row>
         <Col md={6}>
-          <img src={game.image}
-            alt={game.name}
+          <img src={product.image}
+            alt={product.name}
             className="img-fluid rounded"
             style={{
               maxHeight: "600px",
@@ -120,14 +152,14 @@ const GamingDetails = () => {
         </Col>
 
         <Col md={6}>
-          <h2>{game.name}</h2>
+          <h2>{product.name}</h2>
           <h4 className="text-primary mb-3">
-            #{game.price.toLocaleString()}
+            #{product.price.toLocaleString()}
           </h4>
-          <p><strong>Brand:</strong> {game.brand}</p>
-          <p><strong>Colour:</strong> {game.colour}</p>
-          <p><strong>Condition:</strong> {game.condition}</p>
-          <p>{game.description}</p>
+          <p><strong>Brand:</strong> {product.brand}</p>
+          <p><strong>Colour:</strong> {product.colour}</p>
+          <p><strong>Condition:</strong> {product.condition}</p>
+          <p>{product.description}</p>
           <hr />
 
           <Button variant="dark"

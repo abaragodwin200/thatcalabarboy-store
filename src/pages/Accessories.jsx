@@ -1,36 +1,54 @@
-
-import ProductCard from "../components/ProductCard";
-import accessories from "../data/accessories";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Form } from "react-bootstrap";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../firebase/firebase";
+import ProductCard from "../components/ProductCard";
+
 
 
 
 function Accessories() {
+
   const [search, setSearch] = useState("");
   const [brand, setBrand] = useState("All");
   const [sort, setSort] = useState(" ");
 
+  const [accessories, setAccessories] = useState([]);
+
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
-    const query = searchParams.get("search");
-    const selectedBrand = searchParams.get("brand")
+    const fetchAccessories = async () => {
+      const querySnapshot = await getDocs(collection(db, "accessories"));
 
-    if (query) {
-      setSearch(query);
-    }
+      const accessoriesData = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setAccessories(accessoriesData);
+    };
+    fetchAccessories();
+  }, []);
 
-    if (selectedBrand) {
-      setBrand(selectedBrand);
-    }
-  }, [searchParams]);
 
   const [currentPage, setCurrentPage] = useState(1);
   const accessoriesPerPage = 6;
 
-  const totalPages = Math.ceil(accessories.length / accessoriesPerPage);
+  const filteredAccessories = accessories.filter((accessory) => {
+    const matchesSearch = accessory.name
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    const matchesBrand =
+      brand === "All" || accessory.brand === brand;
+
+    return matchesSearch && matchesBrand;
+  });
+
+  const totalPages = Math.ceil(
+    filteredAccessories.length / accessoriesPerPage
+  );
 
 
 
@@ -70,7 +88,7 @@ function Accessories() {
             .includes(search.toLowerCase());
 
           const matchesBrand =
-            brand === "All" || phone.brand === brand;
+            brand === "All" || accessories.brand === brand;
 
           return matchesSearch && matchesBrand;
         })
@@ -98,10 +116,10 @@ function Accessories() {
             currentPage * accessoriesPerPage
           )
 
-          .map((phone) => (
+          .map((accessory) => (
             <ProductCard
-              key={phone.id}
-              product={phone}
+              key={accessory.id}
+              product={accessory}
               category="accessories" />
 
           ))

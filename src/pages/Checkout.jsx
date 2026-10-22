@@ -2,6 +2,10 @@ import { Container, Row, Col, Card, Form, Button } from "react-bootstrap";
 import { useContext, useState, } from "react";
 import { useNavigate } from "react-router-dom";
 import { CartContext } from "../context/CartContext";
+import { db } from "../firebase/firebase";
+import { collection, addDoc } from "firebase/firestore";
+import { serverTimestamp } from "firebase/firestore";
+
 
 function Checkout() {
   const { cart, clearCart } = useContext(CartContext);
@@ -12,11 +16,22 @@ function Checkout() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (!fullName || !phone || !address) {
       alert("Please fill in all delivery information.");
       return;
     }
+
+    await addDoc(collection(db, "orders"), {
+      fullName,
+      phone,
+      address,
+      cart,
+      total,
+      createdAt: serverTimestamp(),
+      status: "Pending",
+    });
+
     clearCart();
     navigate("/order-success");
   };

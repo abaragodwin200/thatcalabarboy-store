@@ -44,7 +44,12 @@ function ProductCard({ product, category }) {
       <Card.Img
         variant="top"
         src={product.image}
-        className="product-img" />
+        style={{
+          width: "100%",
+          height: "230px",
+          objectFit: "contain",
+        }} />
+
 
       <Card.Body>
         <Card.Title>

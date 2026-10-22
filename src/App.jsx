@@ -15,6 +15,12 @@ import AccessoriesDetails from "./pages/AccessoriesDetails";
 import GamingDetails from "./pages/GamingDetails";
 import Checkout from "./pages/Checkout";
 import OrderSuccess from "./pages/OrderSuccess";
+import AdminOrders from "./pages/AdminOrders";
+import SellGadget from "./pages/SellGadget";
+import SwapGadget from "./pages/SwapGadget";
+import AdminRequests from "./pages/AdminRequests";
+import AdminLogin from "./pages/AdminLogin";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 
 
@@ -36,6 +42,18 @@ function App() {
       <Route path="/gaming/:id" element={<GamingDetails />} />
       <Route path="/checkout" element={<Checkout />} />
       <Route path="/order-success" element={<OrderSuccess />} />
+      <Route path="/admin-orders" element={
+        <ProtectedRoute>
+          <AdminOrders />
+        </ProtectedRoute>
+      } />
+      <Route path="/sell-gadget" element={<SellGadget />} />
+      <Route path="/swap-gadget" element={<SwapGadget />} />
+      <Route path="/admin-requests" element={
+        <ProtectedRoute>
+          <AdminRequests />
+        </ProtectedRoute>} />
+      <Route path="/admin-login" element={<AdminLogin />} />
     </Routes>
   );
 }

@@ -4,26 +4,66 @@ import laptops from "../data/laptops";
 import { Row, Col, Button } from "react-bootstrap";
 import { FaShoppingCart } from "react-icons/fa";
 import { FaWhatsapp } from "react-icons/fa";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { CartContext } from "../context/CartContext";
 import { toast } from "react-toastify";
 import ProductCard from "../components/ProductCard";
 import { FaStar, FaStarHalfAlt, FaRegStar } from "react-icons/fa";
+import { db, storage } from "../firebase/firebase";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+import { ref, getDownloadURL } from "firebase/storage";
 
 function ProductDetails() {
 
   const { id } = useParams();
 
-  const product = phones.find((item) => item.id === Number(id));
+  const [product, setProduct] = useState(null);
+
+  const [relatedProducts, setRelatedProducts] = useState([]);
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      // const docRef = doc(db, "products", id);
+      // const docSnap = await getDoc(docRef);
+
+      // if (docSnap.exists()) {
+      //   setProduct({
+      //     id: docSnap.id,
+      //     ...docSnap.data(),
+      //   });
+      // }
+
+      const querySnapshot = await getDocs(collection(db, "products"));
+
+      const products = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      const foundProduct = products.find(
+        (item) => String(item.id) === String(id)
+      );
+
+      if (foundProduct) {
+        setProduct(foundProduct);
+      }
+
+      // const products = querySnapshot.docs.map((doc) => ({
+      //   id: doc.id,
+      //   ...doc.data(),
+      // }));
+
+      setRelatedProducts(
+        products
+          .filter((item) => item.id !== id)
+          .slice(0, 3)
+      );
+    };
+    fetchProduct();
+  }, [id]);
 
 
-  if (!product) {
-    return <h2>Product not found</h2>
-  }
 
-  const relatedProducts = phones
-    .filter((item) => item.id !== product.id)
-    .slice(0, 3);
 
   const [selectedStorage, setSelectedStorage] = useState("256gb");
 
@@ -47,6 +87,15 @@ function ProductDetails() {
   ])
 
   const { cart, setCart } = useContext(CartContext);
+
+
+  if (!product) {
+    return <h2>loading...</h2>
+  }
+  // const relatedProducts = phones
+  //   .filter((item) => item.id !== product.id)
+  //   .slice(0, 3);
+
 
   const rating = product.rating ?? 5;
   // const reviews = product.reviews ?? 0;

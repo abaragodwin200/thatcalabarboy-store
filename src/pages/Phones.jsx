@@ -1,6 +1,8 @@
 
 import ProductCard from "../components/ProductCard";
-import phones from "../data/phones";
+import { db, storage } from "../firebase/firebase";
+import { collection, getDocs } from "firebase/firestore";
+import { ref, getDownloadURL } from "firebase/storage";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Form } from "react-bootstrap";
@@ -8,9 +10,60 @@ import { Form } from "react-bootstrap";
 
 
 function Phones() {
+
+  const phoneImageFiles = {
+    1: "new16pm.jpeg",
+    2: "new17pm.jpeg",
+    3: "new17.jpeg",
+    4: "new16.jpeg",
+    5: "newair.jpeg",
+    6: "new15.jpeg",
+    7: "uk17.jpeg",
+    8: "newsamsung.jpeg",
+    9: "uks25.jpeg",
+    10: "googlepixnew1.jpeg",
+    11: "newpix1.jpeg",
+    12: "newpix2.jpeg",
+    13: "ukgpix.jpeg"
+  };
+
   const [search, setSearch] = useState("");
   const [brand, setBrand] = useState("All");
   const [sort, setSort] = useState(" ");
+
+  const [firebasePhones, setFirebasePhones] = useState([]);
+
+  useEffect(() => {
+    const fetchPhones = async () => {
+      const querySnapshot = await getDocs(collection(db, "products"));
+
+      const products = await Promise.all(
+        querySnapshot.docs.map(async (doc) => {
+          const product = {
+            id: doc.id,
+            ...doc.data(),
+          };
+
+          const imageFile = phoneImageFiles[product.id];
+
+          if (imageFile) {
+            const imageRef = ref(
+              storage,
+              `products/phones/${imageFile}`
+            );
+
+            product.image = await getDownloadURL(imageRef);
+          }
+
+          return product;
+        })
+      );
+
+      setFirebasePhones(products);
+    };
+    fetchPhones();
+  }, []);
+  console.log(firebasePhones);
 
   const [searchParams] = useSearchParams();
 
@@ -30,7 +83,7 @@ function Phones() {
   const [currentPage, setCurrentPage] = useState(1);
   const phonesPerPage = 6;
 
-  const totalPages = Math.ceil(phones.length / phonesPerPage);
+  const totalPages = Math.ceil(firebasePhones.length / phonesPerPage);
 
 
 
@@ -63,7 +116,7 @@ function Phones() {
 
 
       <div className="row">
-        {phones.filter((phone) => {
+        {firebasePhones.filter((phone) => {
           const matchesSearch = phone.name
             .toLowerCase()
             .includes(search.toLowerCase());

@@ -1,9 +1,11 @@
 
 import ProductCard from "../components/ProductCard";
-import gaming from "../data/gaming";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Form } from "react-bootstrap";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../firebase/firebase";
+
 
 
 
@@ -11,6 +13,22 @@ function Gaming() {
   const [search, setSearch] = useState("");
   const [brand, setBrand] = useState("All");
   const [sort, setSort] = useState(" ");
+
+  const [gaming, setGaming] = useState([]);
+
+  useEffect(() => {
+    const fetchGaming = async () => {
+      const querySnapshot = await getDocs(collection(db, "gaming"));
+
+      const gamingData = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      setGaming(gamingData);
+    };
+    fetchGaming();
+  }, []);
 
   const [searchParams] = useSearchParams();
 

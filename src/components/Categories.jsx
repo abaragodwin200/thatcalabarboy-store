@@ -9,17 +9,19 @@ import { FaArrowRight } from "react-icons/fa";
 function Categories() {
   return (
 
-    <Container>
-        <h2 className="text-center mb-4 fw-bold" className="text-center mb-4 fw-bold" style={{
-          borderLeft: "7px solid red",
-          display: "inline-block",
-          padding: "0",
-          height: "40px",
+    <Container id="shop-by-category">
+      <h2 className="text-center mb-4 fw-bold" className="text-center mb-4 fw-bold" style={{
+        borderLeft: "7px solid red",
+        display: "inline-block",
+        padding: "0",
+        height: "40px",
 
-        }}>Shop by Category</h2>
+      }}>Shop by Category</h2>
 
-        <Row>
-          <Col md={3} className="mb-4">
+      <Row>
+        <Col md={3} className="mb-4">
+          <Link to="/phones"
+            className="text-decoration-none">
             <Card className="text-center shadow category-card border-0 h-100">
               <Card.Body className="py-4">
                 <Card.Title className="fw-bold fs-4">
@@ -31,8 +33,11 @@ function Categories() {
                 <FaArrowRight className="text-primary fs-5 mt-2" />
               </Card.Body>
             </Card>
-          </Col>
-          <Col md={3} className="mb-4">
+          </Link>
+        </Col>
+        <Col md={3} className="mb-4">
+          <Link to="/laptops"
+            className="text-decoration-none">
             <Card className="text-center shadow category-card border-0 h-100">
               <Card.Body className="py-4">
                 <Card.Title>
@@ -44,8 +49,11 @@ function Categories() {
                 <FaArrowRight className="text-primary fs-5 mt-2" />
               </Card.Body>
             </Card>
-          </Col>
-          <Col md={3} className="mb-4">
+          </Link>
+        </Col>
+        <Col md={3} className="mb-4">
+          <Link to="/accessories"
+            className="text-decoration-none">
             <Card className="text-center shadow category-card border-0 h-100">
               <Card.Body className="py-4">
                 <Card.Title>
@@ -57,8 +65,11 @@ function Categories() {
                 <FaArrowRight className="text-primary fs-5 mt-2" />
               </Card.Body>
             </Card>
-          </Col>
-          <Col md={3} className="mb-4">
+          </Link>
+        </Col>
+        <Col md={3} className="mb-4">
+          <Link to="/gaming"
+            className="text-decoration-none">
             <Card className="text-center shadow category-card border-0 h-100">
               <Card.Body className="py-4">
                 <Card.Title>
@@ -70,9 +81,10 @@ function Categories() {
                 <FaArrowRight className="text-primary fs-5 mt-2" />
               </Card.Body>
             </Card>
-          </Col>
-        </Row>
-      </Container>
+          </Link>
+        </Col>
+      </Row>
+    </Container>
 
   );
 }
