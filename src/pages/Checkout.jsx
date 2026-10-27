@@ -29,7 +29,7 @@ function Checkout() {
       cart,
       total,
       createdAt: serverTimestamp(),
-      status: "Pending",
+      status: "pending",
     });
 
     clearCart();

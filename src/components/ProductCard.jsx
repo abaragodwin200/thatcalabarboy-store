@@ -74,4 +74,4 @@ function ProductCard({ product, category }) {
   );
 }
 
-export default ProductCard; 
+export default ProductCard;
